@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shilling Pass – Software and subscriptions in Kenyan shillings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f6f7f4;--surface:#ffffff;--ink:#12202b;--muted:#5d6b76;--line:#dde2e0;--accent:#0b6e4f;--accent-ink:#ffffff;--tag:#ffd23f;--tag-ink:#12202b;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f171d;--surface:#18232b;--ink:#eef2f0;--muted:#9aa8b1;--line:#2a3943;--accent:#3ddc97;--accent-ink:#0f171d;--tag:#ffd23f;--tag-ink:#12202b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171d;--surface:#18232b;--ink:#eef2f0;--muted:#9aa8b1;--line:#2a3943;--accent:#3ddc97;--accent-ink:#0f171d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3,.brand{font-family:"Bricolage Grotesque",Georgia,sans-serif;letter-spacing:-.02em}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{font-weight:800;font-size:22px}
+.cartbtn{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer}
+.hero{padding:56px 0 28px}
+.hero h1{font-size:clamp(38px,7vw,76px);line-height:1;margin:0 0 18px;font-weight:800;max-width:14ch}
+.hero p{max-width:52ch;color:var(--muted);margin:0 0 26px;font-size:18px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.search{flex:1 1 260px;max-width:380px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:24px 0 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.mark{height:84px;border-radius:10px;display:flex;align-items:flex-end;padding:10px 12px;color:#fff;font:800 28px "Bricolage Grotesque",sans-serif;letter-spacing:-.03em}
+.card h3{margin:0;font-size:18px;line-height:1.2}
+.card select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.price{background:var(--tag);color:var(--tag-ink);font-weight:700;border-radius:8px;padding:5px 10px;white-space:nowrap}
+.add{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer}
+.empty{grid-column:1/-1;color:var(--muted);padding:30px 0}
+.info{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.info strong{display:block;color:var(--ink);font-family:"Bricolage Grotesque",sans-serif;font-size:18px;margin-bottom:4px}
+aside.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:10;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
+aside.drawer.open{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center}
+.dh h2{margin:0;font-size:24px}
+.x{background:none;border:0;font-size:28px;cursor:pointer;line-height:1}
+.items{flex:1;overflow:auto;margin:14px 0}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row small{color:var(--muted)}
+.qty{display:flex;align-items:center;gap:8px;grid-column:1/-1}
+.qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:20px;margin-bottom:12px}
+.buy{display:block;text-align:center;background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:14px;font-weight:700;cursor:pointer;width:100%;text-decoration:none}
+.buy[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9;display:none}
+.scrim.open{display:block}
+@media (prefers-reduced-motion:reduce){aside.drawer{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">Shilling Pass</div>
+  <button class="cartbtn" id="openCart" aria-label="Open cart">Cart (<span id="count">0</span>)</button>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Software and subscriptions, priced in Kenyan shillings.</h1>
+    <p>Windows, Office, Adobe, AI tools, streaming and more. Add what you need, send your order, and pay by your usual method.</p>
+    <div class="tools">
+      <input class="search" id="q" type="search" placeholder="Search products" aria-label="Search products">
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <section class="info">
+    <div><strong>How ordering works</strong>Fill your cart, tap Send order, and your list opens in WhatsApp ready to send.</div>
+    <div><strong>Prices</strong>All prices are in Kenyan shillings (KES). Plan length is shown on each product.</div>
+    <div><strong>Contact us</strong>WhatsApp <a href="https://wa.me/254708026623" style="color:var(--accent)">+254 708 026 623</a><br>Email <a href="mailto:softaccessg@gmail.com" style="color:var(--accent)">softaccessg@gmail.com</a></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <div class="dh"><h2>Your cart</h2><button class="x" id="closeCart" aria-label="Close cart">×</button></div>
+  <div class="items" id="items"></div>
+  <div class="total"><span>Total</span><span id="total">KES 0</span></div>
+  <a class="buy" id="send" href="#" target="_blank" rel="noopener" aria-disabled="true">Send order on WhatsApp</a>
+</aside>
+
+<script>
+var WHATSAPP = "254708026623";
+
+var P = [
+ {n:"Windows 11",c:"Windows & Office",col:"#0078d4",m:"W11",o:[["1 PC",1860],["20 PCs",27850]]},
+ {n:"Microsoft Office 2016",c:"Windows & Office",col:"#d83b01",m:"O16",o:[["Lifetime",1120]]},
+ {n:"Microsoft Office 2024",c:"Windows & Office",col:"#c43e1c",m:"O24",o:[["Lifetime",2050]]},
+ {n:"Adobe Creative Cloud",c:"Creative",col:"#da1f26",m:"Cc",o:[["1 month",3750],["4 months",13000],["6 months",18580],["12 months",27900]]},
+ {n:"Autodesk",c:"Creative",col:"#2b2b2b",m:"A",o:[["3 years",7500]]},
+ {n:"Canva Pro",c:"Creative",col:"#7d2ae8",m:"Ca",o:[["3 years",2800]]},
+ {n:"CapCut",c:"Creative",col:"#111111",m:"Cp",o:[["1 month",1500]]},
+ {n:"ChatGPT",c:"AI",col:"#10a37f",m:"GPT",o:[["1 month",1700]]},
+ {n:"Claude Premium ×1.25",c:"AI",col:"#b5532e",m:"Cl",o:[["1 month",7500]]},
+ {n:"Gemini Pro",c:"AI",col:"#4285f4",m:"Ge",o:[["1 year",9300]]},
+ {n:"SuperGrok 15×",c:"AI",col:"#1c1c1e",m:"Gr",o:[["3 months",20500]]},
+ {n:"Higgsfield, 600 credits",c:"AI",col:"#6a3df0",m:"Hf",o:[["1 month",7450]]},
+ {n:"Coursera Plus",c:"Tools",col:"#0056d2",m:"Co",o:[["6 months",7500]]},
+ {n:"ExpressVPN Fast",c:"Tools",col:"#da3940",m:"Ev",o:[["1 month",1860]]},
+ {n:"LinkedIn Premium",c:"Tools",col:"#0a66c2",m:"in",o:[["1 month",3250]]},
+ {n:"WASender",c:"Tools",col:"#1fa855",m:"Ws",o:[["Lifetime",3500]]},
+ {n:"Google Drive 5 TB",c:"Tools",col:"#188038",m:"Dr",o:[["6 months",3250]]},
+ {n:"Disney Plus",c:"Streaming",col:"#113ccf",m:"D+",o:[["1 month",1210]]},
+ {n:"Spotify Music",c:"Streaming",col:"#1db954",m:"Sp",o:[["1 month",1030]]},
+ {n:"YouTube Premium",c:"Streaming",col:"#e62117",m:"Yt",o:[["1 month",1030]]},
+ {n:"Netflix",c:"Streaming",col:"#b20710",m:"N",o:[["1 month",1030]]}
+];
+var cats=["All","Windows & Office","Creative","AI","Tools","Streaming"];
+var cat="All", cart=[];
+var $=function(id){return document.getElementById(id)};
+var money=function(v){return "KES "+v.toLocaleString("en-US")};
+
+function renderChips(){
+  $("chips").innerHTML=cats.map(function(c){return '<button class="chip" aria-pressed="'+(c===cat)+'" data-c="'+c+'">'+c+'</button>'}).join("");
+}
+function renderGrid(){
+  var q=$("q").value.trim().toLowerCase();
+  var list=P.map(function(p,i){return {p:p,i:i}}).filter(function(x){
+    return (cat==="All"||x.p.c===cat)&&x.p.n.toLowerCase().indexOf(q)>-1});
+  if(!list.length){$("grid").innerHTML='<p class="empty">No products match. Try another word or pick All.</p>';return}
+  $("grid").innerHTML=list.map(function(x){
+    var p=x.p,i=x.i;
+    var sel=p.o.length>1?'<select data-s="'+i+'" aria-label="Plan for '+p.n+'">'+p.o.map(function(o,k){return '<option value="'+k+'">'+o[0]+' – '+money(o[1])+'</option>'}).join("")+'</select>':'<div style="color:var(--muted)">'+p.o[0][0]+'</div>';
+    return '<article class="card"><h3>'+p.n+'</h3>'+sel+
+      '<div class="foot"><span class="price" id="pr'+i+'">'+money(p.o[0][1])+'</span><button class="add" data-a="'+i+'">Add to cart</button></div></article>';
+  }).join("");
+}
+function renderCart(){
+  var n=cart.reduce(function(s,c){return s+c.q},0), t=cart.reduce(function(s,c){return s+c.q*c.price},0);
+  $("count").textContent=n; $("total").textContent=money(t);
+  $("items").innerHTML=cart.length?cart.map(function(c,k){
+    return '<div class="row"><div><strong>'+c.name+'</strong><br><small>'+c.label+'</small></div><div>'+money(c.price*c.q)+'</div>'+
+    '<div class="qty"><button data-d="'+k+'" aria-label="Remove one">−</button><span>'+c.q+'</span><button data-u="'+k+'" aria-label="Add one">+</button></div></div>';
+  }).join(""):'<p style="color:var(--muted)">Your cart is empty. Add a product to start.</p>';
+  var s=$("send");
+  s.setAttribute("aria-disabled",cart.length?"false":"true");
+  var msg="Hi Shilling Pass, I would like to order:\n"+cart.map(function(c){return "• "+c.q+" × "+c.name+" ("+c.label+") – "+money(c.price*c.q)}).join("\n")+"\nTotal: "+money(t);
+  s.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);
+}
+function toggle(open){$("drawer").classList.toggle("open",open);$("scrim").classList.toggle("open",open)}
+
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.dataset.c){cat=t.dataset.c;renderChips();renderGrid()}
+  if(t.dataset.a!==undefined){
+    var i=+t.dataset.a,p=P[i],s=document.querySelector('[data-s="'+i+'"]'),o=p.o[s?+s.value:0];
+    var key=p.n+"|"+o[0],f=cart.filter(function(c){return c.key===key})[0];
+    if(f)f.q++;else cart.push({key:key,name:p.n,label:o[0],price:o[1],q:1});
+    renderCart();toggle(true);
+  }
+  if(t.dataset.u!==undefined){cart[+t.dataset.u].q++;renderCart()}
+  if(t.dataset.d!==undefined){var k=+t.dataset.d;if(--cart[k].q<1)cart.splice(k,1);renderCart()}
+});
+document.addEventListener("change",function(e){
+  var s=e.target.dataset.s;
+  if(s!==undefined)$("pr"+s).textContent=money(P[+s].o[+e.target.value][1]);
+});
+$("q").addEventListener("input",renderGrid);
+$("openCart").onclick=function(){toggle(true)};
+$("closeCart").onclick=$("scrim").onclick=function(){toggle(false)};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")toggle(false)});
+renderChips();renderGrid();renderCart();
+</script>
+</body>
+</html>
